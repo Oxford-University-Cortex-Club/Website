@@ -105,71 +105,9 @@ body {
     opacity: 1;
 }
 
-/* Dropdown Menu */
+/* Menu items */
 .nav-menu li {
     position: relative;
-}
-
-.nav-dropdown {
-    position: relative;
-}
-
-.nav-dropdown-menu {
-    position: absolute;
-    top: 100%;
-    left: 0;
-    background: var(--white);
-    border: 2px solid var(--black);
-    list-style: none;
-    padding: 0;
-    margin: 0;
-    min-width: 150px;
-    opacity: 0;
-    visibility: hidden;
-    transform: translateY(-10px);
-    transition: var(--transition);
-    z-index: 1001;
-    margin-top: 10px;
-}
-
-.nav-dropdown:hover .nav-dropdown-menu {
-    opacity: 1;
-    visibility: visible;
-    transform: translateY(0);
-}
-
-.nav-dropdown-menu li {
-    margin: 0;
-}
-
-.nav-dropdown-menu a {
-    display: block;
-    padding: 0.75rem 1rem;
-    text-decoration: none;
-    color: var(--black);
-    font-size: 0.9rem;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    transition: var(--transition);
-    border-bottom: 1px solid var(--light-grey);
-}
-
-.nav-dropdown-menu a:last-child {
-    border-bottom: none;
-}
-
-.nav-dropdown-menu a:hover {
-    background: var(--light-grey);
-}
-
-.nav-dropdown-menu a::before {
-    content: '> ';
-    opacity: 0;
-    transition: var(--transition);
-}
-
-.nav-dropdown-menu a:hover::before {
-    opacity: 1;
 }
 
 .nav-toggle {
@@ -933,6 +871,20 @@ body {
     font-size: 0.9rem;
 }
 
+.footer-links {
+    margin-top: 0.5rem;
+}
+
+.footer-links a {
+    color: var(--white);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.footer-links a:hover {
+    opacity: 0.8;
+}
+
 /* Responsive Design */
 @media (max-width: 768px) {
     .nav-menu {
@@ -952,20 +904,6 @@ body {
         left: 0;
     }
 
-    .nav-dropdown-menu {
-        position: static;
-        opacity: 1;
-        visibility: visible;
-        transform: none;
-        border: none;
-        margin-top: 0;
-        padding-left: 1rem;
-        display: none;
-    }
-
-    .nav-dropdown.active .nav-dropdown-menu {
-        display: block;
-    }
 
     .nav-toggle {
         display: flex;

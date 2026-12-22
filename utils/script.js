@@ -7,19 +7,10 @@ navToggle.addEventListener('click', () => {
     navToggle.classList.toggle('active');
 });
 
-// Dropdown toggle for mobile
-const navDropdown = document.querySelector('.nav-dropdown');
-if (navDropdown) {
-    const dropdownToggle = navDropdown.querySelector('a:first-child');
-    
-    dropdownToggle.addEventListener('click', (e) => {
-        // Only toggle on mobile (when menu is in vertical mode)
-        if (window.innerWidth <= 768) {
-            e.preventDefault();
-            navDropdown.classList.toggle('active');
-        }
-    });
-}
+// Footer year: pages say 2026 in the HTML; this keeps it current automatically
+document.querySelectorAll('.footer-year').forEach(el => {
+    el.textContent = new Date().getFullYear();
+});
 
 // Close menu when clicking on a link
 const navLinks = document.querySelectorAll('.nav-menu a');

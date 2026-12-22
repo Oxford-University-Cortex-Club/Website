@@ -24,13 +24,7 @@
                 <h1>Cortex<span class="brand-accent">Club</span></h1>
             </div>
             <ul class="nav-menu" id="navMenu">
-                <li class="nav-dropdown">
-                    <a href="../index.html">Home</a>
-                    <ul class="nav-dropdown-menu">
-                        <li><a href="../index.html">Home</a></li>
-                        <li><a href="../assets/policy/OUCC%20Policy%20for%20Membership,%20Attendance,%20and%20Governance.pdf" target="_blank" rel="noopener noreferrer">Policy</a></li>
-                    </ul>
-                </li>
+                <li><a href="../index.html">Home</a></li>
                 <li><a href="events.html">Events</a></li>
                 <li><a href="news.html">News</a></li>
                 <li><a href="gallery.html">Gallery</a></li>
@@ -47,70 +41,153 @@
 
     <section id="committee" class="section" style="margin-top: 70px;">
         <div class="container">
-            <h2 class="section-title">Committee</h2>
-            <div class="committee-grid" id="committeeGrid"></div>
+            <div class="committee-toggle" role="tablist" aria-label="Choose committee">
+                <button class="committee-toggle-btn active" id="currentBtn" role="tab" aria-selected="true">CURRENT</button>
+                <button class="committee-toggle-btn" id="pastBtn" role="tab" aria-selected="false">PAST</button>
+            </div>
+
+            <div id="currentCommittee">
+                <h2 class="section-title">Committee</h2>
+                <div class="committee-grid" id="committeeGrid"></div>
+            </div>
+
+            <div id="pastCommittees" style="display: none;">
+                <h2 class="section-title">Past Committees</h2>
+                <div id="pastGrid"></div>
+            </div>
         </div>
     </section>
 
     <footer class="footer">
         <div class="container">
-            <p>&copy; 2025 Cortex Club, University of Oxford. All rights reserved.</p>
+            <p>&copy; <span class="footer-year">2026</span> Cortex Club, University of Oxford. All rights reserved.</p>
+            <p class="footer-links"><a href="../assets/policy/OUCC%20Policy%20for%20Membership,%20Attendance,%20and%20Governance.pdf" target="_blank" rel="noopener noreferrer">Membership, Attendance &amp; Governance Policy</a></p>
         </div>
     </footer>
 
     <script src="../utils/script.js"></script>
     <script>
-        let allCommittees = [];
+        // committees/index.json lists the current committee under "committees" and
+        // earlier years under "past", e.g. "past": { "2025-26": ["2025-26/name.json", ...] }
+        async function loadMembers(filenames) {
+            const results = await Promise.all(filenames.map(filename =>
+                fetch(`../committees/${filename}`)
+                    .then(response => response.json())
+                    .catch(error => console.error(`Failed to load ${filename}:`, error))
+            ));
+            return results.filter(member => member !== undefined);
+        }
 
-        // Load all committee JSON files dynamically
+        function createCard(member) {
+            const card = document.createElement('div');
+            card.className = 'committee-card';
+            card.innerHTML = `
+                <img src="../assets/committee_photos/${member.photo}" alt="${member.name}" class="committee-portrait" loading="lazy">
+                <div class="committee-info">
+                    <h3>[${member.role}]</h3>
+                    <p class="committee-name">${member.name}</p>
+                    <p class="committee-bio">${member.bio}</p>
+                </div>
+            `;
+            return card;
+        }
+
         async function loadCommittees() {
             try {
-                // First, load the index.json to get list of all committee files
                 const indexResponse = await fetch('../committees/index.json');
                 const indexData = await indexResponse.json();
-                
-                // Load all committee files listed in index.json
-                const promises = indexData.committees.map(filename => 
-                    fetch(`../committees/${filename}`)
-                        .then(response => response.json())
-                        .catch(error => console.error(`Failed to load ${filename}:`, error))
-                );
 
-                const results = await Promise.all(promises);
-                allCommittees = results.filter(committee => committee !== undefined);
-                console.log('Loaded committees:', allCommittees);
-                renderCommittees();
+                // Current committee
+                const grid = document.getElementById('committeeGrid');
+                grid.innerHTML = '';
+                (await loadMembers(indexData.committees)).forEach(member => grid.appendChild(createCard(member)));
+
+                // Past committees, newest year first ("2025-26" is shown as "2025–26")
+                const past = indexData.past || {};
+                const years = Object.keys(past).sort((a, b) => b.localeCompare(a));
+                const pastGrid = document.getElementById('pastGrid');
+                pastGrid.innerHTML = '';
+                if (years.length === 0) {
+                    document.getElementById('pastBtn').style.display = 'none';
+                }
+                for (const year of years) {
+                    const heading = document.createElement('h3');
+                    heading.className = 'committee-year';
+                    heading.textContent = year.replace('-', '–');
+                    pastGrid.appendChild(heading);
+
+                    const yearGrid = document.createElement('div');
+                    yearGrid.className = 'committee-grid';
+                    (await loadMembers(past[year])).forEach(member => yearGrid.appendChild(createCard(member)));
+                    pastGrid.appendChild(yearGrid);
+                }
             } catch (error) {
                 console.error('Failed to load committees index:', error);
             }
         }
 
-        function renderCommittees() {
-            const grid = document.getElementById('committeeGrid');
-            if (!grid) return;
-
-            grid.innerHTML = '';
-
-            allCommittees.forEach(committee => {
-                const card = document.createElement('div');
-                card.className = 'committee-card';
-                
-                card.innerHTML = `
-                    <img src="../assets/committee_photos/${committee.photo}" alt="${committee.name}" class="committee-portrait">
-                    <div class="committee-info">
-                        <h3>[${committee.role}]</h3>
-                        <p class="committee-name">${committee.name}</p>
-                        <p class="committee-bio">${committee.bio}</p>
-                    </div>
-                `;
-                
-                grid.appendChild(card);
-            });
+        // Current / Past switch (the address ends in #past when Past is showing, so it can be linked to)
+        function showView(view) {
+            const isPast = view === 'past';
+            document.getElementById('currentCommittee').style.display = isPast ? 'none' : 'block';
+            document.getElementById('pastCommittees').style.display = isPast ? 'block' : 'none';
+            document.getElementById('currentBtn').classList.toggle('active', !isPast);
+            document.getElementById('pastBtn').classList.toggle('active', isPast);
+            document.getElementById('currentBtn').setAttribute('aria-selected', String(!isPast));
+            document.getElementById('pastBtn').setAttribute('aria-selected', String(isPast));
         }
+        document.getElementById('currentBtn').addEventListener('click', () => {
+            showView('current');
+            history.replaceState(null, '', location.pathname);
+        });
+        document.getElementById('pastBtn').addEventListener('click', () => {
+            showView('past');
+            history.replaceState(null, '', '#past');
+        });
+        showView(location.hash === '#past' ? 'past' : 'current');
 
-        // Load committees when page loads
         loadCommittees();
     </script>
+
+    <style>
+        .committee-toggle {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 3rem;
+        }
+
+        .committee-toggle-btn {
+            background: transparent;
+            border: 2px solid var(--black);
+            color: var(--black);
+            padding: 0.75rem 1.5rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-family: monospace;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .committee-toggle-btn.active,
+        .committee-toggle-btn:hover {
+            background: var(--black);
+            color: var(--white);
+        }
+
+        .committee-year {
+            font-size: 2rem;
+            color: var(--black);
+            letter-spacing: 3px;
+            margin: 3rem auto 2rem;
+            max-width: 1200px;
+            text-transform: uppercase;
+        }
+
+        #pastGrid .committee-year:first-child {
+            margin-top: 0;
+        }
+    </style>
     <script src="../utils/analytics-events.js"></script>
 </body>
 </html>
