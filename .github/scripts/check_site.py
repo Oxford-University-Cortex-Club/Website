@@ -343,6 +343,71 @@ def check_images():
                 warn(path, f"Is {size/1e3:.0f} KB, which loads slowly. Aim for under 500 KB.")
 
 
+# -------------------------------------------------------------- corbrief
+PDF_WARN_BYTES = 3_000_000
+PDF_ERROR_BYTES = 10_000_000
+TERMS = ("Michaelmas", "Hilary", "Trinity")
+
+
+def check_corbrief():
+    """corbrief/index.json lists the newsletter issues; PDFs live in assets/corbrief/."""
+    index_path = os.path.join(ROOT, "corbrief", "index.json")
+    pdf_dir = os.path.join(ROOT, "assets", "corbrief")
+    if not os.path.isfile(index_path):
+        if os.path.isdir(pdf_dir):
+            error(index_path, "The CorBrief list is missing, so no newsletters will show on the News page.")
+        return
+    data = load_json(index_path)
+    if data is None:
+        return
+    issues = data.get("issues") if isinstance(data, dict) else None
+    if not isinstance(issues, list):
+        error(index_path, 'Should contain a list called "issues".')
+        return
+    listed = set()
+    for n, issue in enumerate(issues, 1):
+        where = f"Issue {n} in the list"
+        if not isinstance(issue, dict):
+            error(index_path, f"{where} should be a block in curly brackets {{ ... }}.")
+            continue
+        label = issue.get("file") or where
+        for field in ("date", "file"):
+            if not issue.get(field):
+                error(index_path, f'{label}: "{field}" is missing.')
+        date = issue.get("date")
+        if date and not valid_date(str(date)):
+            error(index_path, f'{label}: date is "{date}" but must be written YYYY-MM-DD (the day it was sent).')
+        if not issue.get("title"):
+            if issue.get("term") not in TERMS:
+                error(index_path, f'{label}: "term" must be one of {", ".join(TERMS)} (or give a "title" instead), but is {issue.get("term")!r}.')
+            week = issue.get("week")
+            if not isinstance(week, int) or not 0 <= week <= 10:
+                error(index_path, f'{label}: "week" must be a number from 0 to 10 without quotes (or give a "title" instead), but is {week!r}.')
+        f = issue.get("file")
+        if f:
+            if f in listed:
+                warn(index_path, f'"{f}" is listed more than once.')
+            listed.add(f)
+            if not str(f).lower().endswith(".pdf"):
+                error(index_path, f'{label}: the file should be a PDF ending ".pdf".')
+            check_referenced_file(index_path, "assets/corbrief/" + str(f), "Newsletter PDF")
+    if os.path.isdir(pdf_dir):
+        for f in sorted(os.listdir(pdf_dir)):
+            path = os.path.join(pdf_dir, f)
+            if f == ".DS_Store" or not os.path.isfile(path):
+                continue
+            if not f.lower().endswith(".pdf"):
+                warn(path, "Isn't a PDF; only PDFs belong in assets/corbrief/.")
+                continue
+            size = os.path.getsize(path)
+            if size > PDF_ERROR_BYTES:
+                error(path, f"Is {size/1e6:.1f} MB. Newsletter PDFs must be under 10 MB (aim for 1-2 MB): compress the images before adding it.")
+            elif size > PDF_WARN_BYTES:
+                warn(path, f"Is {size/1e6:.1f} MB, which is slow to open on phones. Aim for 1-2 MB.")
+            if f not in listed:
+                warn(path, "Isn't listed in corbrief/index.json, so it won't appear on the News page.")
+
+
 # -------------------------------------------------------------- termcard
 def check_termcard():
     path = os.path.join(ROOT, "utils", "term-neuron.js")
@@ -361,7 +426,7 @@ def check_termcard():
 
 
 def main():
-    for check in (check_events, check_committees, check_news, check_gallery, check_sponsors, check_images, check_termcard):
+    for check in (check_events, check_committees, check_news, check_corbrief, check_gallery, check_sponsors, check_images, check_termcard):
         check()
 
     in_ci = os.environ.get("GITHUB_ACTIONS") == "true"

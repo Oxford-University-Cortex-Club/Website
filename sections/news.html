@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>News - Cortex Club Oxford</title>
-    <meta name="description" content="News from Cortex Club, the University of Oxford's neuroscience society: event announcements, collaborations and opportunities in neuroscience.">
+    <meta name="description" content="News from Cortex Club, the University of Oxford's neuroscience society: event announcements, collaborations, opportunities in neuroscience, and past issues of CorBrief, our weekly newsletter.">
     <link rel="canonical" href="https://www.cortexclub.com/sections/news.html">
     <link rel="stylesheet" href="../style.css">
     
@@ -41,9 +41,22 @@
 
     <section class="section" style="margin-top: 70px;">
         <div class="container">
-            <h2 class="section-title">News</h2>
-            <div class="news-content">
-                <div class="news-grid" id="newsGrid"></div>
+            <div class="news-toggle" role="tablist" aria-label="Choose news or newsletters">
+                <button class="news-toggle-btn active" id="newsBtn" role="tab" aria-selected="true">NEWS</button>
+                <button class="news-toggle-btn" id="corbriefBtn" role="tab" aria-selected="false">CORBRIEF</button>
+            </div>
+
+            <div id="newsView">
+                <h2 class="section-title">News</h2>
+                <div class="news-content">
+                    <div class="news-grid" id="newsGrid"></div>
+                </div>
+            </div>
+
+            <div id="corbriefView" style="display: none;">
+                <h2 class="section-title">CorBrief</h2>
+                <p class="corbrief-intro">CorBrief is our weekly newsletter during term: upcoming talks, highlights from the week before, and a NeuroDigest on recent neuroscience. Browse past issues below, or <a href="https://forms.cloud.microsoft/e/xmgxbLpQc8" target="_blank" rel="noopener noreferrer">join the mailing list</a> to get it in your inbox.</p>
+                <div id="corbriefList"></div>
             </div>
         </div>
     </section>
@@ -134,7 +147,139 @@
 
         // Load news when page loads
         loadNews();
+
+        // ---------------- CorBrief newsletters ----------------
+        // corbrief/index.json lists every issue; the PDFs live in assets/corbrief/.
+        // Issues are grouped by academic year (September to August), newest first, like past events.
+        const MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+        const DAYS = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
+
+        function academicYear(date) {
+            const year = date.getFullYear();
+            return date.getMonth() + 1 >= 9 ? `${year}-${year + 1}` : `${year - 1}-${year}`;
+        }
+
+        async function loadCorBrief() {
+            const list = document.getElementById('corbriefList');
+            try {
+                const response = await fetch('../corbrief/index.json');
+                const data = await response.json();
+                const issues = (data.issues || []).map(issue => ({ ...issue, when: new Date(issue.date + 'T12:00:00') }));
+                issues.sort((a, b) => b.when - a.when);
+
+                const byYear = {};
+                issues.forEach(issue => {
+                    const key = academicYear(issue.when);
+                    (byYear[key] = byYear[key] || []).push(issue);
+                });
+
+                list.innerHTML = '';
+                Object.keys(byYear).sort((a, b) => parseInt(b.split('-')[1]) - parseInt(a.split('-')[1])).forEach(year => {
+                    const heading = document.createElement('h3');
+                    heading.className = 'corbrief-year';
+                    heading.textContent = year;
+                    list.appendChild(heading);
+
+                    const grid = document.createElement('div');
+                    grid.className = 'news-grid';
+                    byYear[year].forEach(issue => {
+                        const d = issue.when;
+                        const title = issue.title || `Week ${issue.week}, ${issue.term} Term ${d.getFullYear()}`;
+                        const card = document.createElement('div');
+                        card.className = 'news-card corbrief-card';
+                        card.innerHTML = `
+                            <div class="news-date">${DAYS[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}</div>
+                            <h3>${title}</h3>
+                            ${issue.summary ? `<p>${issue.summary}</p>` : ''}
+                            <a href="../assets/corbrief/${encodeURIComponent(issue.file)}" class="news-link" target="_blank" rel="noopener noreferrer">Read the issue (PDF)</a>
+                        `;
+                        grid.appendChild(card);
+                    });
+                    list.appendChild(grid);
+                });
+                if (issues.length === 0) list.innerHTML = '<p class="corbrief-intro">No issues yet.</p>';
+            } catch (error) {
+                console.error('Failed to load CorBrief list:', error);
+            }
+        }
+
+        // News / CorBrief switch (the address ends in #corbrief when CorBrief is showing, so it can be linked to)
+        function showView(view) {
+            const isCorBrief = view === 'corbrief';
+            document.getElementById('newsView').style.display = isCorBrief ? 'none' : 'block';
+            document.getElementById('corbriefView').style.display = isCorBrief ? 'block' : 'none';
+            document.getElementById('newsBtn').classList.toggle('active', !isCorBrief);
+            document.getElementById('corbriefBtn').classList.toggle('active', isCorBrief);
+            document.getElementById('newsBtn').setAttribute('aria-selected', String(!isCorBrief));
+            document.getElementById('corbriefBtn').setAttribute('aria-selected', String(isCorBrief));
+        }
+        document.getElementById('newsBtn').addEventListener('click', () => {
+            showView('news');
+            history.replaceState(null, '', location.pathname);
+        });
+        document.getElementById('corbriefBtn').addEventListener('click', () => {
+            showView('corbrief');
+            history.replaceState(null, '', '#corbrief');
+        });
+        showView(location.hash === '#corbrief' ? 'corbrief' : 'news');
+
+        loadCorBrief();
     </script>
+
+    <style>
+        .news-toggle {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 3rem;
+        }
+
+        .news-toggle-btn {
+            background: transparent;
+            border: 2px solid var(--black);
+            color: var(--black);
+            padding: 0.75rem 1.5rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-family: monospace;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .news-toggle-btn.active,
+        .news-toggle-btn:hover {
+            background: var(--black);
+            color: var(--white);
+        }
+
+        .corbrief-intro {
+            max-width: 800px;
+            margin-bottom: 1rem;
+            line-height: 1.7;
+        }
+
+        .corbrief-intro a {
+            color: var(--black);
+            text-underline-offset: 3px;
+        }
+
+        .corbrief-year {
+            font-size: 2rem;
+            color: var(--black);
+            letter-spacing: 3px;
+            margin: 3rem 0 2rem;
+            text-transform: uppercase;
+        }
+
+        .corbrief-card {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .corbrief-card p {
+            flex: 1;
+        }
+    </style>
     <script src="../utils/analytics-events.js"></script>
 </body>
 </html>
