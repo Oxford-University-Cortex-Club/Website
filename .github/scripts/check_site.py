@@ -60,14 +60,30 @@ def load_json(path):
         with open(path, encoding="utf-8") as f:
             return json.load(f)
     except json.JSONDecodeError as e:
-        hint = ""
-        line = e.doc.splitlines()[e.lineno - 1] if e.lineno - 1 < len(e.doc.splitlines()) else ""
-        if "Expecting ',' delimiter" in e.msg:
-            hint = " Probably a missing comma at the end of the line before, or a quote mark inside text that needs a backslash (\\\")."
-        elif "trailing comma" in e.msg or "Expecting property name" in e.msg or "Expecting value" in e.msg:
-            hint = " Probably an extra comma after the last item, before } or ]."
-        error(path, f"Not valid JSON (line {e.lineno}, column {e.colno}: {e.msg}).{hint}"
-                    + (f' Line {e.lineno} reads: {line.strip()[:120]}' if line.strip() else ""))
+        lines = e.doc.splitlines()
+        here = lines[e.lineno - 1] if 0 < e.lineno <= len(lines) else ""
+        at_line_start = here[: e.colno - 1].strip() == ""
+        # Nearest non-blank line above, for "missing comma" cases.
+        prev_no = e.lineno - 1
+        while prev_no > 0 and not lines[prev_no - 1].strip():
+            prev_no -= 1
+        prev = lines[prev_no - 1].strip() if prev_no > 0 else ""
+
+        if "Expecting ',' delimiter" in e.msg and at_line_start and prev:
+            msg = (f"Not valid JSON: a comma is probably missing at the end of line {prev_no}, "
+                   f"which reads: {prev[:120]}   (add a comma after it, unless it's the last item before ] or }})")
+        elif "Expecting ',' delimiter" in e.msg:
+            snippet = here[max(0, e.colno - 40): e.colno + 20].strip()
+            msg = (f"Not valid JSON on line {e.lineno}, around column {e.colno}: probably a quote mark inside "
+                   f"the text that needs a backslash in front (write \\\" instead of \"). Near: ...{snippet}...")
+        elif "trailing comma" in e.msg or (("Expecting property name" in e.msg or "Expecting value" in e.msg) and at_line_start):
+            where = prev_no if at_line_start and prev else e.lineno
+            text = prev if at_line_start and prev else here.strip()
+            msg = (f"Not valid JSON: probably an extra comma at the end of line {where}, which reads: {text[:120]}   "
+                   f"(the last item before ] or }} must not have a comma after it)")
+        else:
+            msg = f"Not valid JSON (line {e.lineno}, column {e.colno}: {e.msg})." + (f" Line {e.lineno} reads: {here.strip()[:120]}" if here.strip() else "")
+        error(path, msg)
     except UnicodeDecodeError:
         error(path, "Can't be read as text (UTF-8). Was a non-text file saved with a .json name?")
     return None
@@ -319,9 +335,10 @@ def main():
     lines = []
     for kind, items in (("error", errors), ("warning", warnings)):
         for path, msg in items:
-            if in_ci:  # shows the note on the pull request, next to the file
-                print(f"::{kind} file={path},title=Website check::{msg}")
-            print(f"{'ERROR  ' if kind == 'error' else 'WARNING'}  {path}: {msg}")
+            if in_ci:  # one line per problem; also shows as a note on the pull request
+                print(f"::{kind} file={path},title=Website check::{path}: {msg}")
+            else:
+                print(f"{'ERROR  ' if kind == 'error' else 'WARNING'}  {path}: {msg}")
             lines.append(f"| {'❌ Error' if kind == 'error' else '⚠️ Warning'} | `{path}` | {msg} |")
 
     verdict = (f"❌ {len(errors)} error(s) to fix before merging" if errors
