@@ -16,6 +16,7 @@ For routine updates, you usually only need to edit JSON files in:
 - `committees/`
 - `gallery/`
 - `news/`
+- `corbrief/` (plus the newsletter PDF in `assets/corbrief/`)
 
 You do **not** need to understand the whole codebase to add an event, update the committee, or post news. Most content changes are JSON edits plus (sometimes) adding an image under `assets/`.
 
@@ -63,6 +64,7 @@ Key folders:
 - `committees/` — committee member information
 - `gallery/` — gallery metadata
 - `news/` — news posts
+- `corbrief/` — list of CorBrief newsletter issues (the PDFs are in `assets/corbrief/`)
 - `sections/` — page sections
 - `assets/` — images, logos, policy documents, etc.
 - `utils/` — JavaScript used to load and display site content
@@ -176,6 +178,37 @@ Do not delete old member files or photos unless they contain something that must
 
 ---
 
+## Adding a CorBrief newsletter
+
+Past issues of CorBrief are shown on the News page under the **CorBrief** button (`sections/news.html#corbrief`), grouped by academic year (September to August, newest first), like past events.
+
+To add an issue:
+
+1. **Prepare the PDF.** Print the sent email to PDF from Outlook and tidy it: keep only the sent date at the top (remove the Subject/From/To/Attachments block), and **black out personal email addresses** (club addresses such as `cortex-club@dpag.ox.ac.uk` can stay). Everything in the PDF becomes public and searchable. Aim for 1–2 MB; the check warns above 3 MB and blocks above 10 MB.
+2. **Name it** like the others, e.g. `CorBrief_Week_1_HT_2027.pdf` (week, term as MT/HT/TT, year; no spaces, and don't start the name with `_`). Put it in `assets/corbrief/`.
+3. **Add an entry** to `corbrief/index.json` (order doesn't matter; the page sorts by date):
+
+```json
+{
+  "date": "2027-01-19",
+  "term": "Hilary",
+  "week": 1,
+  "summary": "One sentence on what's in it: the CorTalk, highlights, NeuroDigest topic.",
+  "file": "CorBrief_Week_1_HT_2027.pdf"
+}
+```
+
+- `date`: the day it was **sent**, written `YYYY-MM-DD`. It decides the order and which academic year it appears under.
+- `term`: `Michaelmas`, `Hilary` or `Trinity`; `week`: a number without quotes (0 for 0th week). The card title is made from these, e.g. "Week 1, Hilary Term 2027".
+- For a special issue (e.g. a vacation edition), leave out `term` and `week` and give a `"title"` instead.
+- `summary` is optional but helps people find an issue.
+
+Remember the comma between entries (`},` before the next `{`). The automatic check flags a misspelt file name, a badly written date, a week in quotes, an unknown term, a PDF that isn't listed, and oversized PDFs.
+
+Older issues (e.g. from last year) are added the same way; they appear under their own year heading automatically.
+
+---
+
 ## Updating the gallery
 
 Gallery metadata is stored in:
@@ -224,6 +257,7 @@ Default rule: **retain JSON (and photos) even if they are no longer shown.**
 | Past committee members | Move to the `past` section of `committees/index.json` (see *Yearly handover*) | Keep JSON + photos in the repo |
 | Past events | Leave dated files in `events/` (past dates sort to “past”) | Keep JSON files |
 | Old news | Leave files in `news/json/` | Keep JSON (and related HTML if any) |
+| CorBrief issues | Not needed: all issues stay listed in `corbrief/index.json` as the archive | Keep PDFs |
 
 Only delete files if content is wrong, duplicated, or contains material that must not remain public. Prefer archival retention so future committees can rebuild history pages later.
 
@@ -260,7 +294,7 @@ Every pull request is checked automatically before you merge it. The result show
 - **Red cross:** something would break or go missing on the live site. Click **Details** to see which file and what to fix, then fix it on the same branch; the check runs again by itself.
 - **Yellow warnings** (inside Details) are worth a look, but don't block merging.
 
-It catches: invalid JSON (missing or extra commas, unescaped quote marks), files listed in an `index.json` that don't exist, files in the wrong folder or without `.json`, missing fields or badly written dates (must be `YYYY-MM-DD`), photos/images/logos that don't exist or whose name starts with `_`, images over 2 MB, half-finished links in descriptions, and a `week1Sunday` that isn't a Sunday. It warns about content files that aren't listed in their `index.json`, and images over 500 KB.
+It catches: invalid JSON (missing or extra commas, unescaped quote marks), files listed in an `index.json` that don't exist, files in the wrong folder or without `.json`, missing fields or badly written dates (must be `YYYY-MM-DD`), photos/images/logos that don't exist or whose name starts with `_`, images over 2 MB, newsletter PDFs over 10 MB or missing from `assets/corbrief/`, half-finished links in descriptions, and a `week1Sunday` that isn't a Sunday. It warns about content files that aren't listed in their `index.json` (including newsletter PDFs not in `corbrief/index.json`), images over 500 KB, and PDFs over 3 MB.
 
 The checks live in `.github/scripts/check_site.py` (plain Python, no installs needed). To run them on your own computer: `python3 .github/scripts/check_site.py` from the repository folder.
 
