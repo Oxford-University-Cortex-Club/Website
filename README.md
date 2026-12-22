@@ -241,6 +241,20 @@ The intention is simply that the policy should be reviewed as committee structur
 
 ---
 
+## Automatic checks
+
+Every pull request is checked automatically before you merge it. The result shows near the bottom of the pull request:
+
+- **Green tick:** no problems found, safe to merge.
+- **Red cross:** something would break or go missing on the live site. Click **Details** to see which file and what to fix, then fix it on the same branch; the check runs again by itself.
+- **Yellow warnings** (inside Details) are worth a look, but don't block merging.
+
+It catches: invalid JSON (missing or extra commas, unescaped quote marks), files listed in an `index.json` that don't exist, files in the wrong folder or without `.json`, missing fields or badly written dates (must be `YYYY-MM-DD`), photos/images/logos that don't exist or whose name starts with `_`, images over 2 MB, half-finished links in descriptions, and a `week1Sunday` that isn't a Sunday. It warns about content files that aren't listed in their `index.json`, and images over 500 KB.
+
+The checks live in `.github/scripts/check_site.py` (plain Python, no installs needed). To run them on your own computer: `python3 .github/scripts/check_site.py` from the repository folder.
+
+---
+
 ## Search engines (SEO)
 
 These help the site show up in Google for searches like "Cortex Club Oxford". They don't affect how the site looks.
