@@ -151,19 +151,28 @@ Each committee member has an individual JSON file, while:
 
 `committees/index.json`
 
-controls which members are shown on the website.
+controls which members are shown on the website. Its `committees` list is the **current** committee (the Committee page's *Current* view). Its `past` section holds earlier committees, one list per academic year (the *Past* view, newest year first):
 
-To update the committee:
+```json
+{
+  "committees": ["victor-chan.json", "ben-ibbott.json", "..."],
+  "past": {
+    "2025-26": ["2025-26/liubou-samson.json", "2025-26/ivan-pekar.json", "..."]
+  }
+}
+```
 
-1. Add a new JSON file for each new committee member, using an existing member file as a template.
-2. Add the corresponding committee photo to:
+Each past year has its own folder (e.g. `committees/2025-26/`) holding a **frozen copy** of every member's file as it was that year. Copies are needed because people who serve more than one year change role, course and photo, and the yearly update would otherwise overwrite their earlier details (e.g. Ivan Pekar's 2025–26 file uses `Ivan25-26.jpeg`, his current one `Ivan Pekar_V2.jpg`).
 
-   `assets/committee_photos/`
+### Yearly handover
 
-3. Update `committees/index.json` to reflect the current committee.
-4. Remove previous members from the **index only** — do not delete their JSON files or photos unless you are sure they should be discarded.
+1. **Archive the outgoing committee first.** Create a folder named after their year, e.g. `committees/2026-27/`, and copy each outgoing member's JSON file into it unchanged. Members who are leaving can be *moved* there; members who are staying on must be *copied* (their current file is about to change).
+2. **Keep their photos.** If a returning member gets a new photo, add it under a new name rather than replacing the old file, so the archived copy still points at their old photo (e.g. `Ivan25-26.jpeg` and `Ivan Pekar_V2.jpg`).
+3. In `committees/index.json`, add the year to `past`, listing the copied files with the folder name in front (`"2026-27/name.json"`).
+4. **Then update the current committee:** add a JSON file for each new member (use an existing file as a template), put their photo in `assets/committee_photos/`, edit returning members' files, and update the `committees` list.
+5. Open a pull request. The automatic check flags a misspelt file name, a missing photo, a year not written like `2026-27`, or a member file that isn't listed anywhere.
 
-Previous committee JSON files and photos should normally be retained so a future historical archive can be built without reconstructing lost information.
+Do not delete old member files or photos unless they contain something that must not remain public.
 
 ---
 
@@ -212,7 +221,7 @@ Default rule: **retain JSON (and photos) even if they are no longer shown.**
 
 | Content | How to hide from the live site | What to keep |
 |---------|--------------------------------|--------------|
-| Past committee members | Remove from `committees/index.json` | Keep JSON + photos in the repo |
+| Past committee members | Move to the `past` section of `committees/index.json` (see *Yearly handover*) | Keep JSON + photos in the repo |
 | Past events | Leave dated files in `events/` (past dates sort to “past”) | Keep JSON files |
 | Old news | Leave files in `news/json/` | Keep JSON (and related HTML if any) |
 
@@ -225,6 +234,8 @@ Only delete files if content is wrong, duplicated, or contains material that mus
 The current policy document is stored at:
 
 `assets/policy/OUCC Policy for Membership, Attendance, and Governance.pdf`
+
+It is linked from the footer of every page ("Membership, Attendance & Governance Policy"). If the file is replaced, keep the same name, or update the footer link on every page (`index.html`, `sections/*.html`, `news/html/*.html`).
 
 The version currently on the website was written alongside the membership scheme introduced during the 2025–26 committee.
 
@@ -338,7 +349,7 @@ A few areas future committees may wish to develop further:
 
 ### 1. Historical committee archive
 
-The existing structure could easily be extended to show previous Cortex Club committees rather than only the current committee. Retaining past member JSON/photos makes this straightforward.
+Done for committees (the Committee page's *Past* view, from 2025–26). Earlier years could be added if their details can be found (the repository only starts in October 2025).
 
 ### 2. Speaker archive
 

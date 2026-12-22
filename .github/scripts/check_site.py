@@ -225,6 +225,36 @@ def check_events():
 def check_committees():
     listed = check_index("committees", "committees", "The committee")
     base = os.path.join(ROOT, "committees")
+    index_path = os.path.join(base, "index.json")
+    all_listed = set(listed or [])
+    # Optional "past" section: {"2025-26": ["2025-26/name.json", ...], ...}
+    # (only read again if the first read worked, so a broken file is reported once)
+    index_data = load_json(index_path) if listed is not None else None
+    past = index_data.get("past") if isinstance(index_data, dict) else None
+    if past is not None:
+        if not isinstance(past, dict):
+            error(index_path, '"past" should look like { "2025-26": ["2025-26/name.json", ...] }.')
+        else:
+            for year, files in past.items():
+                if not re.fullmatch(r"\d{4}-\d{2}", year):
+                    error(index_path, f'Past committee year "{year}" should be written like "2025-26".')
+                elif int(year[2:4]) + 1 != int(year[5:7]) % 100 and not (year[2:4] == "99" and year[5:7] == "00"):
+                    warn(index_path, f'Past committee year "{year}" doesn\'t look like two consecutive years (e.g. "2025-26").')
+                if not isinstance(files, list):
+                    error(index_path, f'Past committee "{year}" should be a list of file names in square brackets.')
+                    continue
+                seen = set()
+                for name in files:
+                    if not isinstance(name, str):
+                        error(index_path, f'Every entry under "{year}" must be a file name in quotes; found {name!r}.')
+                        continue
+                    if name in seen:
+                        warn(index_path, f'"{name}" is listed more than once under "{year}".')
+                    seen.add(name)
+                    all_listed.add(name)
+                    if not os.path.isfile(os.path.join(base, name)):
+                        hint = ' (Did you forget the ".json" at the end?)' if not name.endswith(".json") else ""
+                        error(index_path, f'Past committee "{year}" lists "{name}", but there is no file committees/{name}.{hint}')
     for dirpath, _, filenames in os.walk(base):
         for f in sorted(filenames):
             path = os.path.join(dirpath, f)
@@ -240,6 +270,9 @@ def check_committees():
                 continue
             if check_required(path, data, ["name", "role", "photo"]):
                 check_referenced_file(path, "assets/committee_photos/" + data["photo"], "Photo")
+            rel = os.path.relpath(path, base).replace(os.sep, "/")
+            if listed is not None and rel not in all_listed:
+                warn(path, "Isn't listed in committees/index.json (current or past), so it won't appear on the site.")
 
 
 # ------------------------------------------------------------------ news

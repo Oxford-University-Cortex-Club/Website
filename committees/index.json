@@ -7,5 +7,16 @@
     "yue-wen.json",
     "maik-detlefsen.json",
     "tamara-loges.json"
-  ]
+  ],
+  "past": {
+    "2025-26": [
+      "2025-26/liubou-samson.json",
+      "2025-26/yicheng-su.json",
+      "2025-26/garry-cherepakhov.json",
+      "2025-26/ivan-pekar.json",
+      "2025-26/victor-chan.json",
+      "2025-26/david-proudlove.json",
+      "2025-26/vinay-suresh.json"
+    ]
+  }
 }
