@@ -308,6 +308,19 @@ body {
     border: 2px solid var(--black);
     transition: var(--transition);
     position: relative;
+    display: flex;
+    flex-direction: column;
+}
+
+/* App icons (YouTube, Spotify, Apple Podcasts) sit at the bottom of their card,
+   so they line up across cards whatever the length of the text above */
+.feature-links {
+    display: flex;
+    gap: 1.5rem;
+    justify-content: center;
+    align-items: center;
+    margin-top: auto;
+    padding-top: 2rem;
 }
 
 .feature::before {
