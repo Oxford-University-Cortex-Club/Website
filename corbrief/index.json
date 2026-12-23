@@ -55,6 +55,110 @@
       "week": 1,
       "summary": "Our MT26 term card, a CorTalk from Prof Huiling Tan on closed-loop deep brain stimulation, Week 0 highlights, and a NeuroDigest on how the brain saves energy when food is scarce.",
       "file": "CorBrief_Week_1_MT_2026.pdf"
+    },
+    {
+      "date": "2026-05-04",
+      "term": "Trinity",
+      "week": 1,
+      "summary": "Our TT26 term card, an online CorTalk from Prof Karl Friston on the physics of sentience, and a NeuroDigest on what happens to an old memory when we update it.",
+      "file": "CorBrief_Week_1_TT_2026.pdf"
+    },
+    {
+      "date": "2026-03-01",
+      "term": "Hilary",
+      "week": 6,
+      "summary": "A CorCraft invitation to NVIDIA's GTC 2026, our revived WhatsApp community, highlights from Prof Giles Yeo's talk, a CorTalk from Dr Victoria Burmester on oxytocin, and a NeuroDigest on where creativity lives in the brain.",
+      "file": "CorBrief_Week_6_HT_2026.pdf"
+    },
+    {
+      "date": "2026-02-22",
+      "term": "Hilary",
+      "week": 5,
+      "summary": "Highlights from Prof Tony Goldstone's talk, a CorTalk from Prof Giles Yeo on mapping feeding circuits in the human brain, and a NeuroDigest on glutamate signalling before synapses form.",
+      "file": "CorBrief_Week_5_HT_2026.pdf"
+    },
+    {
+      "date": "2026-02-02",
+      "term": "Hilary",
+      "week": 2,
+      "summary": "Our pub crawl, a CorTalk from Prof Catherine Harmer on antidepressants, a NeuroDigest on how confident we are in our decisions, and a new CortexCast episode.",
+      "file": "CorBrief_Week_2_HT_2026.pdf"
+    },
+    {
+      "date": "2026-01-25",
+      "term": "Hilary",
+      "week": 1,
+      "summary": "Highlights from Prof Denis Burdakov's talk and a preview of After-Hours Cortex, our pub crawl.",
+      "file": "CorBrief_Week_1_HT_2026.pdf"
+    },
+    {
+      "date": "2026-01-18",
+      "term": "Hilary",
+      "week": 0,
+      "summary": "A CorTalk from Prof Denis Burdakov on what makes a brain intelligent, our new memberships, and a NeuroDigest on extrachromosomal DNA in glioblastoma.",
+      "file": "CorBrief_Week_0_HT_2026.pdf"
+    },
+    {
+      "date": "2025-12-28",
+      "title": "Festive Edition 2025",
+      "summary": "Highlights of Michaelmas 2025, the launch of lifetime memberships, and a preview of Hilary 2026, starting with Prof Ed Boyden.",
+      "file": "CorBrief_Festive_Edition_2025.pdf"
+    },
+    {
+      "date": "2025-11-30",
+      "term": "Michaelmas",
+      "week": 7,
+      "summary": "The term's final CorTalk from Prof David Dupret on rhythms of memory, highlights from Dr Charmaine Lang's and Dr Anna Roberts's talks, and a NeuroDigest on sleep deprivation.",
+      "file": "CorBrief_Week_7_MT_2025.pdf"
+    },
+    {
+      "date": "2025-11-23",
+      "term": "Michaelmas",
+      "week": 6,
+      "summary": "CorTalks from Dr Charmaine Lang on Parkinson's disease and Dr Anna Roberts on gut hormones and vascular health, highlights from Prof Pattie Maes's talk, and a NeuroDigest on alcohol and Alzheimer's disease.",
+      "file": "CorBrief_Week_6_MT_2025.pdf"
+    },
+    {
+      "date": "2025-11-16",
+      "term": "Michaelmas",
+      "week": 5,
+      "summary": "An online CorTalk from Prof Pattie Maes (MIT Media Lab) on AI, highlights from Dr Mootaz Salman's talk, and a NeuroDigest on why we need sleep, from research in Oxford.",
+      "file": "CorBrief_Week_5_MT_2025.pdf"
+    },
+    {
+      "date": "2025-11-09",
+      "term": "Michaelmas",
+      "week": 4,
+      "summary": "Our new website, a CorTalk from Dr Mootaz Salman on the blood-brain barrier in neurodegeneration, highlights from Prof Alessandro Furlan's talk, and a NeuroDigest on the amyloid hypothesis of Alzheimer's disease.",
+      "file": "CorBrief_Week_4_MT_2025.pdf"
+    },
+    {
+      "date": "2025-11-02",
+      "term": "Michaelmas",
+      "week": 3,
+      "summary": "A CorTalk from Prof Alessandro Furlan on brain-body circuits and body weight, highlights from Dr Meenakshi Bhardwaj's talk, and a NeuroDigest on how we monitor attention in ourselves and others.",
+      "file": "CorBrief_Week_3_MT_2025.pdf"
+    },
+    {
+      "date": "2025-10-26",
+      "term": "Michaelmas",
+      "week": 2,
+      "summary": "A CorTalk from Dr Meenakshi Bhardwaj, highlights from the Open Brain Project workshop, and a NeuroDigest on how bacterial infections can affect cognition.",
+      "file": "CorBrief_Week_2_MT_2025.pdf"
+    },
+    {
+      "date": "2025-10-18",
+      "term": "Michaelmas",
+      "week": 1,
+      "summary": "The Open Brain Project workshop with Dr Ben Dichter (CatalystNeuro), highlights from Prof John Duncan's talk, and a NeuroDigest on a new gene therapy for Huntington's disease.",
+      "file": "CorBrief_Week_1_MT_2025.pdf"
+    },
+    {
+      "date": "2025-10-11",
+      "term": "Michaelmas",
+      "week": 0,
+      "summary": "The very first CorBrief: our MT25 term card, a CorTalk from Prof John Duncan, our welcome social, and the return of CortexCast.",
+      "file": "CorBrief_Week_0_MT_2025.pdf"
     }
   ]
 }
