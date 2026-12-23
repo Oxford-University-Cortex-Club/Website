@@ -51,9 +51,9 @@ document.addEventListener('DOMContentLoaded', function() {
     });
 
     // Track "View All Events" / "Read All News" button clicks
-    const viewAllButtons = document.querySelectorAll('a.btn-secondary');
+    const viewAllButtons = document.querySelectorAll('a.btn-secondary, a.latest-more');
     viewAllButtons.forEach(btn => {
-        if (btn.textContent.includes('View All') || btn.textContent.includes('Read All')) {
+        if (/view all|read all/i.test(btn.textContent)) {
             btn.addEventListener('click', function() {
                 if (typeof gtag !== 'undefined') {
                     const buttonText = this.textContent.trim();

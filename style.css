@@ -343,6 +343,112 @@ body {
     line-height: 1.8;
 }
 
+/* Homepage "Latest" section: three cards in the style of the About features */
+.latest-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+    align-items: stretch;
+}
+
+.latest-card {
+    display: flex;
+    flex-direction: column;
+    text-align: left;
+    padding: 2.5rem;
+    background: var(--white);
+    border: 2px solid var(--black);
+    transition: var(--transition);
+    position: relative;
+}
+
+.latest-card::before {
+    content: '> ';
+    position: absolute;
+    left: 1.5rem;
+    top: 1.5rem;
+    opacity: 0.3;
+}
+
+.latest-card:hover {
+    border-color: var(--grey);
+}
+
+.latest-label {
+    font-size: 2rem;
+    margin-bottom: 1.5rem;
+    opacity: 0.5;
+}
+
+.latest-kicker {
+    font-size: 0.75rem;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    opacity: 0.6;
+    margin-bottom: 1rem;
+}
+
+.latest-card h3 {
+    font-size: 0.95rem;
+    line-height: 1.6;
+    margin-bottom: 0.75rem;
+    color: var(--black);
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+}
+
+.latest-subline {
+    font-size: 0.85rem;
+    margin-bottom: 0.75rem;
+    opacity: 0.8;
+}
+
+/* Long descriptions are cut after 4 lines so the three cards stay the same height */
+.latest-text {
+    font-size: 0.9rem;
+    line-height: 1.8;
+    color: var(--black);
+    display: -webkit-box;
+    -webkit-line-clamp: 4;
+    line-clamp: 4;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.latest-body {
+    flex: 1;
+}
+
+.latest-links {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    margin-top: 1.75rem;
+}
+
+.latest-links a {
+    color: var(--black);
+    text-decoration: none;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-size: 0.8rem;
+    transition: var(--transition);
+}
+
+.latest-links a:hover {
+    opacity: 0.5;
+}
+
+.latest-links .latest-more {
+    opacity: 0.6;
+}
+
+@media (max-width: 900px) {
+    .latest-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
 /* Events Section */
 .events-grid {
     display: grid;

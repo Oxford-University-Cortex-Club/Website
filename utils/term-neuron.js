@@ -6,7 +6,7 @@
  * Events come straight from the events/ folder (whatever is listed in events/index.json).
  * Any event dated between Week 0 and the end of Week 8 appears on the neuron,
  * on the right week, automatically. Events outside term (e.g. summer socials) are simply
- * left off the neuron; they still appear on the Events page and in Upcoming Events.
+ * left off the neuron; they still appear on the Events page and in the homepage "Latest" section.
  * Talks grey out once they've happened. After term ends the neuron stays up (in colour, still
  * animated) with every talk greyed, until week1Sunday is updated for the next term.
  *
