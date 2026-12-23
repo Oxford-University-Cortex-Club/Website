@@ -114,26 +114,32 @@
         </div>
     </section>
 
-    <!-- Events Preview -->
-    <section class="section">
+    <!-- Latest: newest event, CorBrief issue and news post (filled in by utils/latest.js) -->
+    <section class="section" id="latest">
         <div class="container">
-            <h2 class="section-title">Upcoming Events</h2>
-            <div class="events-grid" id="eventsPreviewGrid">
-                <!-- Events will be loaded dynamically from JSON -->
-            </div>
-            <div style="text-align: center; margin-top: 2rem;">
-                <a href="sections/events.html" class="btn btn-secondary">View All Events →</a>
-            </div>
-        </div>
-    </section>
-
-    <!-- News Preview -->
-    <section class="section">
-        <div class="container">
-            <h2 class="section-title">Latest News</h2>
-            <div class="news-grid" id="newsPreviewGrid"></div>
-            <div style="text-align: center; margin-top: 2rem;">
-                <a href="sections/news.html" class="btn btn-secondary">Read All News →</a>
+            <h2 class="section-title">Latest</h2>
+            <div class="latest-grid">
+                <div class="latest-card" id="latestEvent">
+                    <div class="latest-label">[Events]</div>
+                    <div class="latest-body"></div>
+                    <div class="latest-links">
+                        <a href="sections/events.html" class="latest-more">View all events →</a>
+                    </div>
+                </div>
+                <div class="latest-card" id="latestCorBrief">
+                    <div class="latest-label">[CorBrief]</div>
+                    <div class="latest-body"></div>
+                    <div class="latest-links">
+                        <a href="sections/news.html#corbrief" class="latest-more">Read all issues →</a>
+                    </div>
+                </div>
+                <div class="latest-card" id="latestNews">
+                    <div class="latest-label">[News]</div>
+                    <div class="latest-body"></div>
+                    <div class="latest-links">
+                        <a href="sections/news.html" class="latest-more">Read all news →</a>
+                    </div>
+                </div>
             </div>
         </div>
     </section>
@@ -161,9 +167,8 @@
     <script src="utils/script.js"></script>
     <script src="utils/typewriter.js"></script>
     <script src="utils/hero-neuron.js"></script>
-    <script src="utils/events-preview.js"></script>
     <script src="utils/term-neuron.js"></script>
-    <script src="utils/news-preview.js"></script>
+    <script src="utils/latest.js"></script>
     <script src="utils/sponsors.js"></script>
     <script src="utils/analytics-events.js"></script>
 </body>

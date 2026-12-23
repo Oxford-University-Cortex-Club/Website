@@ -86,13 +86,25 @@ Set it to the Sunday that starts Week 1 of the new term. The term label (e.g. `M
 How it behaves:
 
 - Any event dated from Week 0 to the end of Week 8 appears on the neuron, on the correct week. Several events in the same week share one card.
-- Events outside term (e.g. summer socials, Week 9) are left off the neuron. They still appear on the Events page and in the homepage "Upcoming Events" cards.
+- Events outside term (e.g. summer socials, Week 9) are left off the neuron. They still appear on the Events page and in the homepage "Latest" section.
 - Talks grey out once they have happened. The next upcoming talk is tagged "NEXT".
 - After term ends, the neuron stays up with all talks greyed out until `week1Sunday` is changed for the next term.
 - If the configured term has no events at all, the section hides itself.
 - On phones, the axon runs vertically, with each week lighting up as you scroll.
 
 Files: `utils/term-neuron.js` (behaviour) and `utils/term-neuron.css` (styling). The section itself is near the top of `index.html` (`id="this-term"`).
+
+---
+
+## Homepage "Latest" section
+
+Below the termcard, three cards show the newest item of each kind. They update themselves from the same files as the Events and News pages, so there is nothing to edit here:
+
+- **Events:** the next upcoming event ("Next event"), or the most recent past one between terms ("Latest event").
+- **CorBrief:** the issue with the latest `date` in `corbrief/index.json`.
+- **News:** the post with the latest `date` in `news/json/`.
+
+Descriptions are cut after four lines. Code: `utils/latest.js`; styles: the `.latest-` rules in `style.css`.
 
 ---
 
@@ -136,8 +148,8 @@ Existing event files can be used as examples if additional formatting is require
 }
 ```
 
-- `title` and `description` are used on the Events page and the homepage "Upcoming Events" cards.
-- `speaker` (bold line) and `topic` (small line) are used only on the animated termcard. If they are left out, the animated termcard uses the title and a shortened description instead.
+- `title` and `description` are used on the Events page and the homepage "Latest" Events card.
+- `speaker` (bold line) and `topic` (small line) are used on the animated termcard. If they are left out, it uses the title and a shortened description instead. `speaker` also appears under the title on the "Latest" Events card, unless it just repeats the title.
 
 **Archive vs delete:** keep past event JSON files even when they are no longer “featured”. Removing a file from `events/index.json` (or leaving past dates in place) hides it from the current listing without losing the data.
 
